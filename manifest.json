@@ -1,0 +1,14 @@
+{
+  "name": "Valli's Daily Companion",
+  "short_name": "Daily Companion",
+  "description": "Valli's personal daily planner, calorie tracker and writing journal",
+  "start_url": "/my-life-os/",
+  "display": "standalone",
+  "background_color": "#FAFAFA",
+  "theme_color": "#4F6EF7",
+  "orientation": "any",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="Valli's Daily Companion"/>
+<title>Valli's Daily Companion</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#FAFAFA;--surface:#FFFFFF;--surface2:#F5F5F5;
+  --border:#E8E8E8;--border-strong:#D0D0D0;
+  --text:#1A1A2E;--muted:#6B6B80;--light:#9898A8;
+  --blue:#4F6EF7;--blue-l:#EEF1FE;--blue-d:#3A56D4;
+  --green:#3D9970;--green-l:#E8F5EE;
+  --amber:#F59E0B;--amber-l:#FEF3C7;
+  --rose:#E05252;--rose-l:#FDEAEA;
+  --radius:8px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}
+.app{display:flex;height:100vh;overflow:hidden;}
+
+/* SIDEBAR */
+.sidebar{width:52px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;padding:16px 0;gap:4px;flex-shrink:0;}
+.sb-logo{width:32px;height:32px;border-radius:8px;background:var(--blue);display:flex;align-items:center;justify-content:center;margin-bottom:16px;}
+.sb-logo i{font-size:18px;color:#fff;}
+.sb-item{width:36px;height:36px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--light);transition:all .15s;position:relative;}
+.sb-item:hover{background:var(--surface2);color:var(--muted);}
+.sb-item.active{background:var(--blue-l);color:var(--blue);}
+.sb-item i{font-size:20px;}
+.sb-tooltip{position:absolute;left:48px;background:var(--text);color:#fff;font-size:11px;padding:4px 8px;border-radius:4px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;z-index:100;}
+.sb-item:hover .sb-tooltip{opacity:1;}
+
+/* MAIN */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column;}
+
+/* PAGES */
+.page{display:none;flex:1;overflow-y:auto;padding:32px 40px;}
+.page.active{display:block;}
+.page-title{font-size:20px;font-weight:500;color:var(--text);margin-bottom:4px;}
+.page-sub{font-size:13px;color:var(--muted);margin-bottom:24px;}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 24px;margin-bottom:16px;}
+.card-sm{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-bottom:8px;}
+.card.blue{background:var(--blue-l);border-color:rgba(79,110,247,.2);}
+.card.green{background:var(--green-l);border-color:rgba(61,153,112,.2);}
+.card.amber{background:var(--amber-l);border-color:rgba(245,158,11,.2);}
+.card.rose{background:var(--rose-l);border-color:rgba(224,82,82,.2);}
+
+/* TYPOGRAPHY */
+.sec-label{font-size:10px;font-weight:600;color:var(--light);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;}
+.body{font-size:14px;color:var(--text);line-height:1.6;}
+.muted{font-size:13px;color:var(--muted);line-height:1.5;}
+.small{font-size:12px;color:var(--light);}
+
+/* INPUTS */
+input[type=text],input[type=date],select{border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;font-size:14px;font-family:inherit;background:var(--surface);color:var(--text);width:100%;transition:border-color .15s;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);}
+textarea{border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;font-size:14px;font-family:inherit;background:var(--surface);color:var(--text);width:100%;line-height:1.8;resize:vertical;transition:border-color .15s;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--radius);border:none;font-size:13px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s;}
+.btn i{font-size:15px;}
+.btn-primary{background:var(--blue);color:#fff;} .btn-primary:hover{background:var(--blue-d);}
+.btn-secondary{background:var(--surface);border:1px solid var(--border);color:var(--text);} .btn-secondary:hover{background:var(--surface2);}
+.btn-ghost{background:none;border:1px solid var(--border);color:var(--muted);} .btn-ghost:hover{border-color:var(--blue);color:var(--blue);}
+.btn-full{width:100%;justify-content:center;}
+.btn-sm{padding:6px 12px;font-size:12px;}
+
+/* BADGE / PILL */
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;}
+.pill-blue{background:var(--blue-l);color:var(--blue);}
+.pill-green{background:var(--green-l);color:var(--green);}
+.pill-amber{background:var(--amber-l);color:var(--amber);}
+.pill-rose{background:var(--rose-l);color:var(--rose);}
+.pill-gray{background:var(--surface2);color:var(--muted);}
+
+/* TASK ITEMS */
+.task-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.task-row:last-child{border-bottom:none;}
+.chk{width:20px;height:20px;border-radius:50%;border:2px solid var(--border-strong);cursor:pointer;flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;transition:all .18s;}
+.chk.done{background:var(--green);border-color:var(--green);}
+.chk.done::after{content:'';width:4px;height:8px;border:2px solid #fff;border-top:none;border-left:none;transform:rotate(45deg) translateY(-1px);display:block;}
+.task-txt{font-size:14px;color:var(--text);flex:1;line-height:1.4;}
+.task-txt.done{text-decoration:line-through;color:var(--light);}
+.ic-btn{background:none;border:none;cursor:pointer;color:var(--light);padding:2px 4px;font-size:15px;transition:color .14s;}
+.ic-btn:hover{color:var(--rose);}
+
+/* TIME BLOCKS */
+.time-block{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);}
+.time-block:last-child{border-bottom:none;}
+.tb-time{font-size:11px;color:var(--light);width:80px;flex-shrink:0;padding-top:2px;}
+.tb-body{flex:1;}
+.tb-task{font-size:13px;font-weight:500;color:var(--text);}
+.tb-tag{font-size:11px;color:var(--muted);margin-top:2px;}
+
+/* PROGRESS BAR */
+.pbar-wrap{background:var(--surface2);border-radius:4px;height:6px;overflow:hidden;margin:6px 0;}
+.pbar-fill{height:100%;border-radius:4px;transition:width .4s;}
+.pbar-blue{background:var(--blue);}
+.pbar-green{background:var(--green);}
+.pbar-amber{background:var(--amber);}
+.pbar-rose{background:var(--rose);}
+
+/* MOOD CHIPS */
+.mood-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;}
+.mood-chip{display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:20px;border:1px solid var(--border);background:var(--surface);font-size:13px;cursor:pointer;font-family:inherit;color:var(--muted);transition:all .14s;}
+.mood-chip:hover{border-color:var(--blue);}
+.mood-chip.on{border-color:var(--blue);background:var(--blue-l);color:var(--blue);font-weight:500;}
+
+/* QUOTE CARD */
+.quote-card{border-left:3px solid var(--blue);padding:14px 18px;background:var(--blue-l);border-radius:0 var(--radius) var(--radius) 0;margin:16px 0;}
+.quote-card.evening{border-left-color:var(--green);background:var(--green-l);}
+.quote-text{font-size:14px;font-style:italic;color:#2A3FA0;line-height:1.65;}
+.quote-text.evening{color:#1A6B4A;}
+.quote-by{font-size:11px;font-weight:500;color:var(--blue);margin-top:5px;}
+.quote-by.evening{color:var(--green);}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+
+/* STAT CARD */
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;text-align:center;}
+.stat-n{font-size:24px;font-weight:500;color:var(--text);}
+.stat-l{font-size:11px;color:var(--light);margin-top:2px;}
+
+/* LOADING DOTS */
+.dots span{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--blue);animation:dba 1.2s infinite;margin:0 2px;}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes dba{0%,80%,100%{transform:scale(.5);opacity:.4}40%{transform:scale(1);opacity:1}}
+
+/* FEEDBACK CARD */
+.feedback-card{border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;background:var(--surface);}
+.feedback-icon{font-size:14px;color:var(--blue);margin-right:5px;}
+.feedback-label{font-size:11px;font-weight:600;color:var(--text);display:inline;}
+
+/* AI ANALYSIS CARD */
+.ai-card{background:var(--blue-l);border:1px solid rgba(79,110,247,.2);border-radius:12px;padding:16px 20px;margin-bottom:12px;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px;}
+
+/* SECTION DIVIDER */
+.divider{height:1px;background:var(--border);margin:16px 0;}
+
+/* EMPTY */
+.empty{text-align:center;padding:40px 20px;color:var(--light);}
+.empty i{font-size:36px;display:block;margin-bottom:8px;}
+
+/* MOVE TASK ROW */
+.move-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);}
+.move-row:last-child{border-bottom:none;}
+
+/* CALORIE SECTION */
+.cal-section{margin-bottom:16px;}
+.cal-section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.cal-meal-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);}
+.cal-meal-row:last-child{border-bottom:none;}
+
+/* WRITE AREA */
+.write-area{min-height:300px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<nav class="sidebar" role="navigation" aria-label="Main navigation">
+  <div class="sb-logo"><i class="ti ti-sun" aria-hidden="true"></i></div>
+  <div class="sb-item active" onclick="go('day')" id="sb-day" title="My Day">
+    <i class="ti ti-calendar-event" aria-hidden="true"></i>
+    <span class="sb-tooltip">My Day</span>
+  </div>
+  <div class="sb-item" onclick="go('nourish')" id="sb-nourish" title="Nourish">
+    <i class="ti ti-salad" aria-hidden="true"></i>
+    <span class="sb-tooltip">Nourish</span>
+  </div>
+  <div class="sb-item" onclick="go('write')" id="sb-write" title="Write">
+    <i class="ti ti-pencil" aria-hidden="true"></i>
+    <span class="sb-tooltip">Write</span>
+  </div>
+</nav>
+
+<main class="main">
+
+<!-- MY DAY PAGE -->
+<div class="page active" id="page-day">
+  <div id="day-content"></div>
+</div>
+
+<!-- NOURISH PAGE -->
+<div class="page" id="page-nourish">
+  <div class="page-title">Nourish</div>
+  <div class="page-sub" id="nourish-date"></div>
+
+  <!-- Calorie total -->
+  <div class="card" id="cal-summary"></div>
+
+  <!-- Meals -->
+  <div class="grid-2">
+    <div>
+      <div class="cal-section">
+        <div class="cal-section-header">
+          <div class="sec-label">Breakfast</div>
+          <button class="btn btn-ghost btn-sm" onclick="openMealInput('breakfast')"><i class="ti ti-plus" aria-hidden="true"></i> Add</button>
+        </div>
+        <div id="breakfast-list"></div>
+        <div id="breakfast-input" style="display:none;">
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <input type="text" id="breakfast-in" placeholder="e.g. 2 idlis + sambar" onkeydown="if(event.key==='Enter')addMeal('breakfast')"/>
+            <button class="btn btn-primary btn-sm" onclick="addMeal('breakfast')"><i class="ti ti-check" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="cal-section">
+        <div class="cal-section-header">
+          <div class="sec-label">Lunch</div>
+          <button class="btn btn-ghost btn-sm" onclick="openMealInput('lunch')"><i class="ti ti-plus" aria-hidden="true"></i> Add</button>
+        </div>
+        <div id="lunch-list"></div>
+        <div id="lunch-input" style="display:none;">
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <input type="text" id="lunch-in" placeholder="e.g. Rice + dal + vegetables" onkeydown="if(event.key==='Enter')addMeal('lunch')"/>
+            <button class="btn btn-primary btn-sm" onclick="addMeal('lunch')"><i class="ti ti-check" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="cal-section">
+        <div class="cal-section-header">
+          <div class="sec-label">Dinner</div>
+          <button class="btn btn-ghost btn-sm" onclick="openMealInput('dinner')"><i class="ti ti-plus" aria-hidden="true"></i> Add</button>
+        </div>
+        <div id="dinner-list"></div>
+        <div id="dinner-input" style="display:none;">
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <input type="text" id="dinner-in" placeholder="e.g. Chapati + sabzi" onkeydown="if(event.key==='Enter')addMeal('dinner')"/>
+            <button class="btn btn-primary btn-sm" onclick="addMeal('dinner')"><i class="ti ti-check" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="cal-section">
+        <div class="cal-section-header">
+          <div class="sec-label">Snacks</div>
+          <button class="btn btn-ghost btn-sm" onclick="openMealInput('snacks')"><i class="ti ti-plus" aria-hidden="true"></i> Add</button>
+        </div>
+        <div id="snacks-list"></div>
+        <div id="snacks-input" style="display:none;">
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <input type="text" id="snacks-in" placeholder="e.g. Handful of peanuts" onkeydown="if(event.key==='Enter')addMeal('snacks')"/>
+            <button class="btn btn-primary btn-sm" onclick="addMeal('snacks')"><i class="ti ti-check" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recipe suggestions -->
+  <div class="divider"></div>
+  <button class="btn btn-ghost btn-full" onclick="showRecipes()" id="recipe-btn">
+    <i class="ti ti-chef-hat" aria-hidden="true"></i> Show recipe suggestions
+  </button>
+  <div id="recipe-content" style="display:none;margin-top:12px;"></div>
+
+  <!-- Weekend note -->
+  <div id="weekend-note"></div>
+</div>
+
+<!-- WRITE PAGE -->
+<div class="page" id="page-write">
+  <div class="page-title">Write</div>
+  <div class="page-sub" id="write-date"></div>
+  <div id="write-content"></div>
+</div>
+
+</main>
+</div>
+
+<script>
+const MORNING_QUOTES=[
+  {q:'The secret of getting ahead is getting started.',a:'Mark Twain'},
+  {q:'You don\'t have to be great to start, but you have to start to be great.',a:'Zig Ziglar'},
+  {q:'Believe you can and you\'re halfway there.',a:'Theodore Roosevelt'},
+  {q:'Each morning we are born again. What we do today matters most.',a:'Buddha'},
+  {q:'Your limitation — it\'s only your imagination.',a:'Unknown'},
+  {q:'Push yourself, because no one else is going to do it for you.',a:'Unknown'},
+  {q:'Great things never come from comfort zones.',a:'Unknown'},
+  {q:'Dream it. Wish it. Do it.',a:'Unknown'},
+  {q:'Success doesn\'t just find you. You have to go out and get it.',a:'Unknown'},
+  {q:'The harder you work for something, the greater you\'ll feel when you achieve it.',a:'Unknown'},
+  {q:'Dream bigger. Do bigger.',a:'Unknown'},
+  {q:'Don\'t stop when you\'re tired. Stop when you\'re done.',a:'Unknown'},
+  {q:'Wake up with determination. Go to bed with satisfaction.',a:'Unknown'},
+  {q:'Do something today that your future self will thank you for.',a:'Unknown'},
+];
+const EVENING_QUOTES=[
+  {q:'Rest when you\'re weary. Refresh and renew yourself, your body, your mind, your spirit.',a:'Ralph Marston'},
+  {q:'At the end of the day, let there be no excuses, no explanations, no regrets.',a:'Steve Maraboli'},
+  {q:'You\'ve done enough. Rest now.',a:'Unknown'},
+  {q:'Be gentle with yourself. You are a child of the universe, no less than the trees and the stars.',a:'Max Ehrmann'},
+  {q:'Every evening is a chance to reflect, reset, and rise again.',a:'Unknown'},
+  {q:'Finish each day and be done with it.',a:'Ralph Waldo Emerson'},
+  {q:'The quieter you become, the more you are able to hear.',a:'Rumi'},
+  {q:'Each night, when I go to sleep, I die. And the next morning, when I wake up, I am reborn.',a:'Gandhi'},
+  {q:'Gratitude turns what we have into enough.',a:'Unknown'},
+  {q:'Take rest; a field that has rested gives a beautiful crop.',a:'Ovid'},
+  {q:'In the stillness of the evening, find the peace your soul needs.',a:'Unknown'},
+  {q:'Tonight, let your mind rest. You did your best today.',a:'Unknown'},
+  {q:'Be proud of yourself for how far you\'ve come.',a:'Unknown'},
+  {q:'Small steps every day become great distances over time.',a:'Unknown'},
+];
+const DSHR=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+// STATE
+let S={
+  day:{},
+  nourish:{},
+  write:{},
+};
+try{const d=localStorage.getItem('valli-companion');if(d)S={...S,...JSON.parse(d)};}catch(e){}
+const sv=()=>{try{localStorage.setItem('valli-companion',JSON.stringify(S));}catch(e){}};
+const TK=()=>new Date().toISOString().split('T')[0];
+const fmt=(d,o)=>d.toLocaleDateString('en-IN',o);
+const uid=()=>Math.random().toString(36).slice(2,8);
+const isWeekend=()=>[0,6].includes(new Date().getDay());
+
+// NAV
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('sb-'+id).classList.add('active');
+  ({day:renderDay,nourish:renderNourish,write:renderWrite})[id]?.();
+}
+
+// ── MY DAY ──────────────────────────────────────────────────────────────
+function getTodayDay(){
+  const tk=TK();
+  if(!S.day[tk]) S.day[tk]={phase:'morning',journal:'',jMood:null,jEnergy:null,tasks:[],aiPlan:null,aiFollowup:null,followupAnswer:'',eveningJournal:'',eveningDone:false,morningDone:false};
+  return S.day[tk];
+}
+
+function renderDay(){
+  const d=getTodayDay();
+  const now=new Date(),h=now.getHours();
+  const greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  const dateStr=fmt(now,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  if(!d.morningDone){
+    renderMorning(d,greet,dateStr);
+  } else if(!d.eveningDone){
+    renderDuringDay(d,greet,dateStr);
+  } else {
+    renderDayComplete(d,greet,dateStr);
+  }
+}
+
+function renderMorning(d,greet,dateStr){
+  const el=document.getElementById('day-content');
+  const now=new Date();
+  const qIdx=now.getDay();
+  const mq=MORNING_QUOTES[qIdx%MORNING_QUOTES.length];
+
+  let html=`
+    <div class="page-title">${greet}, Valli</div>
+    <div class="page-sub">${dateStr}</div>`;
+
+  if(!d.aiPlan){
+    // Step 1: Morning journal
+    html+=`
+      <div class="card">
+        <div class="sec-label">Morning journal</div>
+        <p class="muted" style="margin-bottom:12px;">How are you feeling? What's on your mind and what do you want to get done today?</p>
+        <textarea id="morning-journal" class="write-area" style="min-height:160px;" placeholder="Write freely... your thoughts, feelings, plans for the day. The more honest you are, the better I can help plan your day.">${d.journal||''}</textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+          <button class="btn btn-primary" onclick="submitMorningJournal()">
+            <i class="ti ti-sparkles" aria-hidden="true"></i> Analyse and plan my day
+          </button>
+        </div>
+      </div>`;
+  } else if(d.aiFollowup && !d.followupAnswered){
+    // Step 2: Follow-up question
+    html+=`
+      <div class="card blue">
+        <div class="sec-label">Your journal</div>
+        <p class="body" style="margin-bottom:12px;">${d.journal}</p>
+      </div>
+      <div class="ai-card">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+          <i class="ti ti-sparkles" style="color:var(--blue);font-size:16px;" aria-hidden="true"></i>
+          <span class="sec-label" style="margin-bottom:0;">I have a quick question</span>
+        </div>
+        <p class="body" style="margin-bottom:12px;">${d.aiFollowup}</p>
+        <textarea id="followup-ans" style="min-height:80px;" placeholder="Your answer...">${d.followupAnswer||''}</textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+          <button class="btn btn-primary" onclick="submitFollowup()">
+            <i class="ti ti-arrow-right" aria-hidden="true"></i> Continue
+          </button>
+        </div>
+      </div>`;
+  } else if(d.aiPlan){
+    // Step 3: Show plan
+    const plan=d.aiPlan;
+    html+=`
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="stat-card">
+          <div class="stat-l">Mood detected</div>
+          <div class="stat-n" style="font-size:18px;">${plan.mood||'—'}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-l">Energy level</div>
+          <div class="stat-n" style="font-size:18px;">${plan.energy||'—'}</div>
+        </div>
+      </div>`;
+
+    if(plan.suggestion){
+      html+=`
+        <div class="card green" style="margin-bottom:16px;">
+          <div class="sec-label" style="color:var(--green);">Mood suggestion</div>
+          <p class="body">${plan.suggestion}</p>
+        </div>`;
+    }
+
+    html+=`
+      <div class="card" style="margin-bottom:16px;">
+        <div class="sec-label">Your time-blocked plan for today</div>
+        <div id="time-blocks">`;
+    (plan.schedule||[]).forEach(b=>{
+      html+=`<div class="time-block">
+        <div class="tb-time">${b.time}</div>
+        <div class="tb-body"><div class="tb-task">${b.task}</div>${b.note?`<div class="tb-tag">${b.note}</div>`:''}</div>
+      </div>`;
+    });
+    html+=`</div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="startMyDay()">
+        <i class="ti ti-player-play" aria-hidden="true"></i> Start my day
+      </button>`;
+  }
+  el.innerHTML=html;
+}
+
+function renderDuringDay(d,greet,dateStr){
+  const el=document.getElementById('day-content');
+  const done=d.tasks.filter(t=>t.done).length;
+  const total=d.tasks.length;
+  const pct=total?Math.round(done/total*100):0;
+
+  let html=`
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:4px;">
+      <div class="page-title">${greet}, Valli</div>
+      <span class="pill pill-blue">${done} / ${total} done</span>
+    </div>
+    <div class="page-sub">${dateStr}</div>
+
+    <div class="pbar-wrap"><div class="pbar-fill pbar-blue" style="width:${pct}%;"></div></div>
+    <div class="small" style="text-align:right;margin-bottom:16px;">${pct}% of today complete</div>
+
+    <div class="card">
+      <div class="sec-label">Today's tasks</div>
+      <div id="task-list-render">`;
+
+  if(!d.tasks.length){
+    html+=`<div class="empty"><i class="ti ti-list" aria-hidden="true"></i>No tasks yet</div>`;
+  } else {
+    d.tasks.forEach((t,i)=>{
+      html+=`<div class="task-row">
+        <div class="chk ${t.done?'done':''}" onclick="toggleTask(${i})"></div>
+        <div class="task-txt ${t.done?'done':''}" style="flex:1;">${t.text}</div>
+        <button class="ic-btn" onclick="deleteTask(${i})" aria-label="Delete task"><i class="ti ti-x" aria-hidden="true"></i></button>
+      </div>`;
+    });
+  }
+
+  html+=`</div>
+      <div class="divider"></div>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <input type="text" id="new-task-in" placeholder="Add a task..." style="flex:1;" onkeydown="if(event.key==='Enter')addTaskNow()"/>
+        <button class="btn btn-primary btn-sm" onclick="addTaskNow()"><i class="ti ti-plus" aria-hidden="true"></i></button>
+      </div>
+    </div>
+
+    <button class="btn btn-ghost btn-full" onclick="openEveningJournal()">
+      <i class="ti ti-moon" aria-hidden="true"></i> Open evening journal
+    </button>`;
+
+  el.innerHTML=html;
+}
+
+function renderEveningJournal(){
+  const d=getTodayDay();
+  const el=document.getElementById('day-content');
+  const now=new Date();
+  const dateStr=fmt(now,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  let html=`
+    <div class="page-title">Evening journal</div>
+    <div class="page-sub">${dateStr}</div>
+    <div class="card">
+      <div class="sec-label">How did your day go, Valli?</div>
+      <p class="muted" style="margin-bottom:12px;">How are you feeling now? What happened today? Write freely.</p>
+      <textarea id="evening-journal" style="min-height:180px;" placeholder="Reflect on your day honestly... what went well, what didn't, how you feel right now.">${d.eveningJournal||''}</textarea>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+        <button class="btn btn-primary" onclick="submitEveningJournal()">
+          <i class="ti ti-sparkles" aria-hidden="true"></i> Wrap up my day
+        </button>
+      </div>
+    </div>`;
+  el.innerHTML=html;
+}
+
+function renderDayComplete(d,greet,dateStr){
+  const el=document.getElementById('day-content');
+  const now=new Date();
+  const qIdx=now.getDay();
+  const eq=EVENING_QUOTES[qIdx%EVENING_QUOTES.length];
+  const wrap=d.aiWrapup||{};
+  const done=d.tasks.filter(t=>t.done);
+  const pending=d.tasks.filter(t=>!t.done);
+
+  let html=`
+    <div class="page-title">Day complete</div>
+    <div class="page-sub">${dateStr}</div>
+
+    <div class="card green" style="margin-bottom:16px;">
+      <div class="sec-label" style="color:var(--green);">Well done, Valli</div>
+      <p class="body">${wrap.note||'You showed up today. That\'s what matters.'}</p>
+    </div>`;
+
+  if(done.length){
+    html+=`<div class="card" style="margin-bottom:12px;">
+      <div class="sec-label">Completed today</div>`;
+    done.forEach(t=>{
+      html+=`<div class="task-row"><div class="chk done"></div><div class="task-txt done">${t.text}</div></div>`;
+    });
+    html+=`</div>`;
+  }
+
+  if(pending.length){
+    html+=`<div class="card" style="margin-bottom:12px;">
+      <div class="sec-label">Moving to tomorrow</div>`;
+    pending.forEach((t,i)=>{
+      html+=`<div class="move-row">
+        <div class="task-txt">${t.text}</div>
+        <div style="display:flex;gap:6px;">
+          <span class="pill pill-blue">moving</span>
+          <button class="ic-btn" onclick="dropPendingTask(${i})" aria-label="Drop task" title="Drop this task"><i class="ti ti-trash" aria-hidden="true"></i></button>
+        </div>
+      </div>`;
+    });
+    html+=`</div>`;
+  }
+
+  // Evening quote
+  html+=`
+    <div class="quote-card evening">
+      <div class="quote-text evening">"${eq.q}"</div>
+      <div class="quote-by evening">— ${eq.a}</div>
+    </div>
+
+    <button class="btn btn-ghost btn-full" style="margin-top:8px;" onclick="startFreshDay()">
+      <i class="ti ti-sun" aria-hidden="true"></i> See tomorrow's plan
+    </button>`;
+
+  el.innerHTML=html;
+}
+
+// ── DAY ACTIONS ────────────────────────────────────────────────────────
+async function submitMorningJournal(){
+  const txt=document.getElementById('morning-journal')?.value?.trim();
+  if(!txt||txt.length<20){alert('Please write a bit more before I can analyse your day.');return;}
+  const d=getTodayDay();
+  d.journal=txt;sv();
+  showLoading('Analysing your morning journal...');
+  await callMorningAI(d);
+  renderDay();
+}
+
+function showLoading(msg){
+  document.getElementById('day-content').innerHTML=`
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:300px;gap:16px;">
+      <div class="dots"><span></span><span></span><span></span></div>
+      <p class="muted">${msg}</p>
+    </div>`;
+}
+
+async function callMorningAI(d){
+  const now=new Date();
+  const timeStr=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  const prompt=`You are Valli's warm personal AI assistant. Valli is a 34-year-old woman in Bangalore, currently between jobs, working on: AI/PM upskilling, job searching, healthy habits (temple walk, eating well, reaching 60kg), improving family relationships. She struggles with procrastination.
+
+Her morning journal entry today (written at ${timeStr}):
+"${d.journal}"
+
+${d.followupAnswer?`Her answer to your follow-up question: "${d.followupAnswer}"`:''}
+
+Analyse her journal and respond with a JSON object only (no markdown, no backticks):
+{
+  "mood": "one emoji + one word e.g. 😊 Hopeful",
+  "energy": "High / Medium / Low",
+  "needsFollowup": true or false,
+  "followupQuestion": "if needsFollowup is true, one warm clarifying question (max 1)",
+  "suggestion": "one short personalised mood improvement suggestion based on her fun activities (reading, walking, cooking, OTT shows). Only if mood is Low or Tired or Anxious, otherwise empty string",
+  "schedule": [
+    {"time": "HH:MM – HH:MM", "task": "task name", "note": "optional short tip"}
+  ],
+  "tasks": ["task 1", "task 2", "task 3"]
+}
+
+For the schedule: start from current time ${timeStr}. Include her usual routine items if not already done (temple walk if before 9am, breakfast if before 9am). Factor in lunch 12:00-14:00 and rest. Be realistic — don't overschedule. Max 6 blocks. Tasks extracted from her journal.
+
+Return ONLY the JSON object.`;
+
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:800,messages:[{role:'user',content:prompt}]})});
+    const data=await r.json();
+    const txt=(data.content?.[0]?.text||'').trim().replace(/```json|```/g,'').trim();
+    const parsed=JSON.parse(txt);
+    d.aiPlan=parsed;
+    if(parsed.needsFollowup && parsed.followupQuestion && !d.followupAnswered){
+      d.aiFollowup=parsed.followupQuestion;
+    }
+    if(parsed.tasks && parsed.tasks.length){
+      d.tasks=[...d.tasks,...parsed.tasks.map(t=>({id:uid(),text:t,done:false}))];
+    }
+    sv();
+  }catch(e){
+    d.aiPlan={mood:'😊 Ready',energy:'Medium',suggestion:'',schedule:[{time:'Now – 10:30',task:'Your main priority',note:'Focus on what matters most'},{time:'10:30 – 12:00',task:'AI upskilling or CV work'},{time:'12:00 – 14:00',task:'Lunch and rest'},{time:'14:00 – 16:00',task:'Job applications and networking'},{time:'16:00 – 17:00',task:'Reading and wind down'}],tasks:[]};
+    sv();
+  }
+}
+
+async function submitFollowup(){
+  const ans=document.getElementById('followup-ans')?.value?.trim();
+  const d=getTodayDay();
+  d.followupAnswer=ans||'';
+  d.followupAnswered=true;
+  sv();
+  showLoading('Building your day plan...');
+  await callMorningAI(d);
+  renderDay();
+}
+
+function startMyDay(){
+  const d=getTodayDay();
+  d.morningDone=true;
+  // Show morning quote
+  const now=new Date();
+  const mq=MORNING_QUOTES[now.getDay()%MORNING_QUOTES.length];
+  const el=document.getElementById('day-content');
+  el.innerHTML=`
+    <div class="page-title">Let's go, Valli!</div>
+    <div class="page-sub">Your day is planned. Here's your inspiration for today.</div>
+    <div class="quote-card">
+      <div class="quote-text">"${mq.q}"</div>
+      <div class="quote-by">— ${mq.a}</div>
+    </div>
+    <button class="btn btn-primary btn-full" style="margin-top:12px;" onclick="renderDay()">
+      <i class="ti ti-calendar-event" aria-hidden="true"></i> Go to my tasks
+    </button>`;
+  sv();
+}
+
+function openEveningJournal(){renderEveningJournal();}
+
+async function submitEveningJournal(){
+  const txt=document.getElementById('evening-journal')?.value?.trim();
+  if(!txt||txt.length<20){alert('Please write a bit more about your day.');return;}
+  const d=getTodayDay();
+  d.eveningJournal=txt;sv();
+  showLoading('Reflecting on your day...');
+  await callEveningAI(d);
+  renderDay();
+}
+
+async function callEveningAI(d){
+  const done=d.tasks.filter(t=>t.done).map(t=>t.text);
+  const pending=d.tasks.filter(t=>!t.done).map(t=>t.text);
+  const prompt=`Valli is wrapping up her day. Her evening journal:
+"${d.eveningJournal}"
+
+Completed tasks: ${done.join(', ')||'none'}
+Pending tasks: ${pending.join(', ')||'none'}
+
+Write a warm, encouraging closing note for her day in 1-2 sentences. Be specific to what she wrote. JSON only:
+{"note": "your warm closing note here"}`;
+
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:200,messages:[{role:'user',content:prompt}]})});
+    const data=await r.json();
+    const txt=(data.content?.[0]?.text||'').trim().replace(/```json|```/g,'').trim();
+    d.aiWrapup=JSON.parse(txt);
+  }catch(e){
+    d.aiWrapup={note:'You showed up today and that matters more than you know. Rest well.'};
+  }
+  d.eveningDone=true;
+  // Move pending tasks to tomorrow
+  const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
+  const tk2=tomorrow.toISOString().split('T')[0];
+  if(!S.day[tk2]) S.day[tk2]={phase:'morning',journal:'',jMood:null,jEnergy:null,tasks:[],aiPlan:null,aiFollowup:null,followupAnswer:'',eveningJournal:'',eveningDone:false,morningDone:false};
+  const pending=d.tasks.filter(t=>!t.done);
+  S.day[tk2].tasks=[...S.day[tk2].tasks,...pending.map(t=>({...t,done:false}))];
+  sv();
+}
+
+function addTaskNow(){
+  const inp=document.getElementById('new-task-in');
+  if(!inp||!inp.value.trim())return;
+  const d=getTodayDay();
+  d.tasks.push({id:uid(),text:inp.value.trim(),done:false});
+  inp.value='';sv();renderDay();
+}
+
+function toggleTask(i){
+  const d=getTodayDay();
+  d.tasks[i].done=!d.tasks[i].done;
+  sv();renderDay();
+}
+
+function deleteTask(i){
+  const d=getTodayDay();
+  d.tasks.splice(i,1);
+  sv();renderDay();
+}
+
+function dropPendingTask(i){
+  const d=getTodayDay();
+  const pending=d.tasks.filter(t=>!t.done);
+  const taskToDrop=pending[i];
+  d.tasks=d.tasks.filter(t=>t.id!==taskToDrop.id);
+  // Also remove from tomorrow
+  const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);
+  const tk2=tomorrow.toISOString().split('T')[0];
+  if(S.day[tk2]) S.day[tk2].tasks=S.day[tk2].tasks.filter(t=>t.text!==taskToDrop.text);
+  sv();renderDay();
+}
+
+function startFreshDay(){renderDay();}
+
+// ── NOURISH ─────────────────────────────────────────────────────────────
+const CAL_MAP={
+  'idli':70,'idlis':70,'dosa':120,'upma':180,'poha':200,'oats':150,'bread':80,
+  'rice':200,'chapati':100,'roti':100,'dal':120,'sambar':80,'rasam':60,
+  'vegetables':80,'sabzi':100,'curry':150,'paneer':200,'curd':100,'yogurt':100,
+  'coffee':30,'tea':25,'milk':120,'juice':100,'banana':90,'apple':80,'orange':60,
+  'peanuts':170,'biscuit':50,'cookie':80,'chips':150,'murukku':120,
+  'coconut chutney':80,'chutney':60,'pickle':20,'papad':40,
+};
+
+function estimateCal(text){
+  if(!text) return 0;
+  const lower=text.toLowerCase();
+  let total=0;
+  let matched=false;
+  const nums={'one':1,'two':2,'three':3,'four':4,'five':5,'half':0.5,'quarter':0.25};
+  let multiplier=1;
+  Object.entries(nums).forEach(([w,n])=>{if(lower.includes(w)) multiplier=n;});
+  const numMatch=lower.match(/(\d+(\.\d+)?)/);
+  if(numMatch) multiplier=parseFloat(numMatch[1]);
+  Object.entries(CAL_MAP).forEach(([food,cal])=>{
+    if(lower.includes(food)){total+=cal*Math.min(multiplier,5);matched=true;}
+  });
+  if(!matched) total=200;
+  return Math.round(total);
+}
+
+function getNourishDay(){
+  const tk=TK();
+  if(!S.nourish[tk]) S.nourish[tk]={breakfast:[],lunch:[],dinner:[],snacks:[]};
+  return S.nourish[tk];
+}
+
+function renderNourish(){
+  const now=new Date();
+  document.getElementById('nourish-date').textContent=fmt(now,{weekday:'long',day:'numeric',month:'long'});
+  renderCalSummary();
+  ['breakfast','lunch','dinner','snacks'].forEach(m=>renderMealList(m));
+  if(isWeekend()){
+    document.getElementById('weekend-note').innerHTML=`
+      <div class="card amber" style="margin-top:12px;">
+        <p class="body" style="color:#92400E;">It's the weekend — enjoy your food mindfully today. No pressure.</p>
+      </div>`;
+  } else {
+    document.getElementById('weekend-note').innerHTML='';
+  }
+}
+
+function renderCalSummary(){
+  const d=getNourishDay();
+  const total=Object.values(d).flat().reduce((s,i)=>s+i.cal,0);
+  const limit=1500;
+  const pct=Math.min(Math.round(total/limit*100),100);
+  const over=total>limit;
+  const el=document.getElementById('cal-summary');
+  el.className='card'+(over?' amber':'');
+  el.innerHTML=`
+    <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:8px;">
+      <span style="font-size:28px;font-weight:500;color:${over?'var(--amber)':'var(--text)'};">${total}</span>
+      <span class="muted">/ ${limit} kcal today</span>
+      ${over?`<span class="pill pill-amber"><i class="ti ti-alert-circle" aria-hidden="true"></i> Over limit</span>`:`<span class="pill pill-green">${limit-total} kcal remaining</span>`}
+    </div>
+    <div class="pbar-wrap"><div class="pbar-fill ${over?'pbar-amber':'pbar-green'}" style="width:${pct}%;"></div></div>
+    ${over?`<p class="small" style="margin-top:6px;color:var(--amber);">You're at ${total} kcal today — be mindful for the rest of the evening.</p>`:''}`;
+}
+
+function renderMealList(meal){
+  const d=getNourishDay();
+  const items=d[meal]||[];
+  const el=document.getElementById(meal+'-list');
+  if(!items.length){el.innerHTML=`<p class="small" style="padding:6px 0;">Nothing logged yet</p>`;return;}
+  el.innerHTML=items.map((item,i)=>`
+    <div class="cal-meal-row">
+      <span class="body">${item.text}</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="pill pill-gray">~${item.cal} kcal</span>
+        <button class="ic-btn" onclick="deleteMeal('${meal}',${i})" aria-label="Delete"><i class="ti ti-x" aria-hidden="true"></i></button>
+      </div>
+    </div>`).join('');
+}
+
+function openMealInput(meal){
+  document.querySelectorAll('[id$="-input"]').forEach(el=>{if(el.id!==meal+'-input')el.style.display='none';});
+  const el=document.getElementById(meal+'-input');
+  el.style.display=el.style.display==='none'?'block':'none';
+  if(el.style.display==='block') document.getElementById(meal+'-in').focus();
+}
+
+async function addMeal(meal){
+  const inp=document.getElementById(meal+'-in');
+  if(!inp||!inp.value.trim())return;
+  const text=inp.value.trim();
+  const cal=estimateCal(text);
+  const d=getNourishDay();
+  d[meal].push({text,cal});
+  inp.value='';
+  document.getElementById(meal+'-input').style.display='none';
+  sv();renderNourish();
+}
+
+function deleteMeal(meal,i){
+  const d=getNourishDay();
+  d[meal].splice(i,1);sv();renderNourish();
+}
+
+async function showRecipes(){
+  const btn=document.getElementById('recipe-btn');
+  const cont=document.getElementById('recipe-content');
+  btn.style.display='none';
+  cont.style.display='block';
+  cont.innerHTML=`<div style="display:flex;align-items:center;gap:10px;padding:12px 0;"><div class="dots"><span></span><span></span><span></span></div><span class="muted">Getting recipe suggestions...</span></div>`;
+
+  const d=getNourishDay();
+  const total=Object.values(d).flat().reduce((s,i)=>s+i.cal,0);
+  const remaining=1500-total;
+  const ate=Object.values(d).flat().map(i=>i.text).join(', ')||'nothing logged yet';
+
+  const prompt=`Valli is a vegetarian woman in Bangalore who loves South Indian cooking. Easy home meals preferred. She has eaten today: ${ate}. Remaining calories: ~${remaining} kcal.
+
+Suggest 3 easy, healthy vegetarian recipes that fit her remaining calories. Focus on simple South Indian or Indian home cooking using common pantry ingredients. JSON only:
+{"recipes":[{"name":"recipe name","cal":"approximate calories","time":"cooking time","ingredients":["ingredient 1","ingredient 2"],"why":"one line why this fits her day"}]}`;
+
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:600,messages:[{role:'user',content:prompt}]})});
+    const data=await r.json();
+    const txt=(data.content?.[0]?.text||'').trim().replace(/```json|```/g,'').trim();
+    const parsed=JSON.parse(txt);
+    cont.innerHTML=(parsed.recipes||[]).map(r=>`
+      <div class="card-sm" style="margin-bottom:8px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;">
+          <div class="body" style="font-weight:500;">${r.name}</div>
+          <div style="display:flex;gap:5px;flex-shrink:0;margin-left:8px;">
+            <span class="pill pill-green">~${r.cal}</span>
+            <span class="pill pill-gray"><i class="ti ti-clock" aria-hidden="true"></i> ${r.time}</span>
+          </div>
+        </div>
+        <p class="small" style="margin-bottom:5px;">${r.why}</p>
+        <p class="small">Needs: ${(r.ingredients||[]).join(', ')}</p>
+      </div>`).join('');
+  }catch(e){
+    cont.innerHTML=`<div class="card-sm"><p class="muted">Try: Moong dal khichdi (~300 kcal), Vegetable oats upma (~200 kcal), or Curd rice with pickle (~250 kcal).</p></div>`;
+  }
+}
+
+// ── WRITE ──────────────────────────────────────────────────────────────
+function getWriteDay(){
+  const tk=TK();
+  if(!S.write[tk]) S.write[tk]={entry:'',submitted:false,feedback:null,book:'',chapters:''};
+  return S.write[tk];
+}
+
+function renderWrite(){
+  const now=new Date();
+  document.getElementById('write-date').textContent=fmt(now,{weekday:'long',day:'numeric',month:'long'});
+  const d=getWriteDay();
+  const totalEntries=Object.keys(S.write).filter(k=>S.write[k].submitted).length;
+  const el=document.getElementById('write-content');
+
+  // Check if it's Sunday for weekly summary
+  const isSunday=now.getDay()===0;
+
+  if(!d.submitted){
+    el.innerHTML=`
+      <div class="card" style="margin-bottom:16px;">
+        <div class="sec-label">What did you read today?</div>
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div>
+            <label class="small" style="display:block;margin-bottom:4px;">Book title</label>
+            <input type="text" id="write-book" placeholder="e.g. The Thursday Murder Club" value="${d.book||''}"/>
+          </div>
+          <div>
+            <label class="small" style="display:block;margin-bottom:4px;">Chapters read</label>
+            <input type="text" id="write-chapters" placeholder="e.g. Ch 3 – 5" value="${d.chapters||''}"/>
+          </div>
+        </div>
+        <div class="sec-label">Your thoughts and reactions</div>
+        <p class="muted" style="margin-bottom:10px;">Write freely — your opinions, reactions, what moved you, what didn't. Aim for 100–150+ words.</p>
+        <textarea id="write-entry" class="write-area" style="min-height:280px;" placeholder="What did you think about what you read today? How did it make you feel? What surprised you? What do you disagree with? Write as if you're telling a friend...">${d.entry||''}</textarea>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;">
+          <span class="small" id="word-count">0 words</span>
+          <button class="btn btn-primary" onclick="submitWriting()">
+            <i class="ti ti-sparkles" aria-hidden="true"></i> Save and get feedback
+          </button>
+        </div>
+      </div>
+      <div class="card" style="background:var(--surface2);">
+        <div class="sec-label">Your writing journey</div>
+        <div class="grid-3">
+          <div class="stat-card"><div class="stat-l">Entries written</div><div class="stat-n">${totalEntries}</div></div>
+          <div class="stat-card"><div class="stat-l">Day streak</div><div class="stat-n" id="write-streak-n">—</div></div>
+          <div class="stat-card"><div class="stat-l">Books tracked</div><div class="stat-n" id="books-count">—</div></div>
+        </div>
+      </div>`;
+    // word count live
+    setTimeout(()=>{
+      const ta=document.getElementById('write-entry');
+      const wc=document.getElementById('word-count');
+      if(ta&&wc){
+        const count=v=>v.trim()?v.trim().split(/\s+/).length:0;
+        wc.textContent=count(ta.value)+' words';
+        ta.addEventListener('input',()=>{
+          const n=count(ta.value);
+          wc.textContent=n+' words';
+          wc.style.color=n>=100?'var(--green)':'var(--light)';
+          d.entry=ta.value;
+          document.getElementById('write-book')&&(d.book=document.getElementById('write-book').value);
+          document.getElementById('write-chapters')&&(d.chapters=document.getElementById('write-chapters').value);
+        });
+        ta.addEventListener('blur',()=>sv());
+      }
+      // streak
+      let streak=0;for(let i=1;i<=60;i++){const dt=new Date();dt.setDate(dt.getDate()-i);const k=dt.toISOString().split('T')[0];if(S.write[k]?.submitted)streak++;else break;}
+      const sn=document.getElementById('write-streak-n');if(sn)sn.textContent=streak;
+      // books
+      const books=new Set(Object.values(S.write).filter(w=>w.submitted&&w.book).map(w=>w.book));
+      const bc=document.getElementById('books-count');if(bc)bc.textContent=books.size;
+    },100);
+  } else {
+    // Already submitted today
+    const fb=d.feedback||{};
+    el.innerHTML=`
+      <div class="card blue" style="margin-bottom:12px;">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;">
+          <div>
+            <div class="sec-label">Today's entry</div>
+            ${d.book?`<p class="small">${d.book}${d.chapters?' · '+d.chapters:''}</p>`:''}
+          </div>
+          <span class="pill pill-green"><i class="ti ti-check" aria-hidden="true"></i> Saved</span>
+        </div>
+        <p class="body" style="white-space:pre-wrap;">${d.entry}</p>
+      </div>
+
+      <div class="card" style="margin-bottom:12px;">
+        <div class="sec-label">Today's feedback</div>
+        ${fb.grammar?`<div class="feedback-card"><i class="ti ti-pencil feedback-icon" aria-hidden="true"></i><span class="feedback-label">Grammar — </span><span class="muted">${fb.grammar}</span></div>`:''}
+        ${fb.vocabulary?`<div class="feedback-card"><i class="ti ti-book feedback-icon" aria-hidden="true"></i><span class="feedback-label">Vocabulary — </span><span class="muted">${fb.vocabulary}</span></div>`:''}
+        ${fb.style?`<div class="feedback-card"><i class="ti ti-typography feedback-icon" aria-hidden="true"></i><span class="feedback-label">Style — </span><span class="muted">${fb.style}</span></div>`:''}
+        ${fb.strength?`<div class="feedback-card" style="background:var(--green-l);border-color:rgba(61,153,112,.2);"><i class="ti ti-star feedback-icon" style="color:var(--green);" aria-hidden="true"></i><span class="feedback-label">What worked — </span><span class="muted">${fb.strength}</span></div>`:''}
+      </div>
+
+      ${isSunday?renderWeeklySummary():''}
+
+      ${fb.bookSuggestion?`<div class="card blue"><div class="sec-label">Next read suggestion</div><div class="body" style="font-weight:500;margin-bottom:4px;">${fb.bookSuggestion.title}</div><p class="muted">${fb.bookSuggestion.why}</p></div>`:''}`;
+  }
+}
+
+async function submitWriting(){
+  const entry=document.getElementById('write-entry')?.value?.trim();
+  const book=document.getElementById('write-book')?.value?.trim();
+  const chapters=document.getElementById('write-chapters')?.value?.trim();
+  const wordCount=entry?entry.trim().split(/\s+/).length:0;
+  if(!entry||wordCount<30){alert('Please write at least 30 words before saving.');return;}
+  const d=getWriteDay();
+  d.entry=entry;d.book=book||'';d.chapters=chapters||'';sv();
+  document.getElementById('write-content').innerHTML=`<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:300px;gap:16px;"><div class="dots"><span></span><span></span><span></span></div><p class="muted">Reading your writing...</p></div>`;
+  await callWritingAI(d);
+  renderWrite();
+}
+
+async function callWritingAI(d){
+  // get history for tracking improvement
+  const history=Object.entries(S.write).filter(([k,v])=>v.submitted&&k!==TK()).sort((a,b)=>a[0].localeCompare(b[0])).slice(-5);
+  const historyText=history.length?'Previous entries for tracking improvement:\n'+history.map(([k,v])=>`[${k}]: "${v.entry.slice(0,200)}..."`).join('\n'):'No previous entries yet — this is her first.';
+  const books=Object.values(S.write).filter(w=>w.submitted&&w.book).map(w=>w.book).filter(Boolean);
+  const uniqueBooks=[...new Set(books)];
+
+  const prompt=`You are a writing coach for Valli, a 34-year-old woman in Bangalore who loves reading fiction, mystery thrillers, and fantasy. She writes daily reactions to book chapters. Your job is to help her improve her writing over time — DO NOT rewrite her text, only give specific, actionable feedback.
+
+Today's entry (book: ${d.book||'unknown'}, ${d.chapters||'chapters unknown'}):
+"${d.entry}"
+
+${historyText}
+
+Books she has read: ${uniqueBooks.join(', ')||'none yet'}
+
+Give specific, kind, actionable feedback. JSON only (no markdown, no backticks):
+{
+  "grammar": "one specific grammar observation with example from her text",
+  "vocabulary": "one specific vocabulary suggestion with example from her text",
+  "style": "one specific style observation (sentence length, structure, flow etc) with example",
+  "strength": "one thing she did particularly well today — be specific",
+  "improvement": "compared to previous entries, one thing that has improved (or 'This is your first entry — great start!' if no history)",
+  "bookSuggestion": ${uniqueBooks.length>0?'{"title": "book title", "why": "one line why based on her reading taste"}':'null'}
+}
+
+Return ONLY the JSON.`;
+
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:600,messages:[{role:'user',content:prompt}]})});
+    const data=await r.json();
+    const txt=(data.content?.[0]?.text||'').trim().replace(/```json|```/g,'').trim();
+    d.feedback=JSON.parse(txt);
+  }catch(e){
+    d.feedback={grammar:'Keep an eye on comma usage — commas before conjunctions like "and", "but" help with readability.',vocabulary:'Try varying your sentence openers — starting with a verb or an adverb can add energy.',style:'Your writing feels personal and authentic. Try one shorter, punchier sentence per paragraph.',strength:'Your genuine reactions come through clearly — that\'s the most important quality in this kind of writing.',improvement:'This is a great starting point — your voice is already there.',bookSuggestion:null};
+  }
+  d.submitted=true;sv();
+}
+
+function renderWeeklySummary(){
+  const entries=Object.entries(S.write).filter(([,v])=>v.submitted);
+  if(entries.length<3) return '';
+  return `<div class="card green" style="margin-bottom:12px;">
+    <div class="sec-label" style="color:var(--green);">Weekly writing summary</div>
+    <p class="body">You've written ${entries.length} entries so far. Keep going — consistency is everything.</p>
+  </div>`;
+}
+
+// BOOT
+renderDay();
+renderNourish();
+</script>
+</body>
+</html> 
